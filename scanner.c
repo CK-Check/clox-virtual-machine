@@ -216,7 +216,7 @@ Token scanToken()
 
     char c = advance();
 
-    if(isAlpha(c))      return indentifier();
+    if(isAlpha(c))      return identifier();
     if(isDigit(c))      return number();
 
     switch(c)
