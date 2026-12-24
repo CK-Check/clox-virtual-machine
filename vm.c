@@ -9,6 +9,7 @@
 #include "object.h"
 #include "memory.h"
 #include "table.h"
+#include "value.h"
 #include "vm.h"
 
 VM vm;
@@ -127,12 +128,12 @@ static InterpretResult run()
             case OP_FALSE: push(BOOL_VAL(false)); break;
 
             case OP_EQUAL: 
-                {
-                    Value b = pop();
-                    Value a = pop();
-                    push(BOOL_VAL(valuesEqual(a, b)));
-                    break;
-                }
+            {
+                Value b = pop();
+                Value a = pop();
+                push(BOOL_VAL(valuesEqual(a, b)));
+                break;
+            }
             
             case OP_GREATER:    BINARY_OP(BOOL_VAL, >); break;
             case OP_LESS:       BINARY_OP(BOOL_VAL, <); break;
@@ -169,10 +170,17 @@ static InterpretResult run()
 
                 push(NUMBER_VAL(-AS_NUMBER(pop())));
                 break;
-            case OP_RETURN:
+
+            case OP_PRINT:
             {
                 printValue(pop());
                 printf("\n");
+                break;
+            }
+
+            case OP_RETURN:
+            {
+                // Exit interpreter.
                 return INTERPRET_OK;
             }
         }
