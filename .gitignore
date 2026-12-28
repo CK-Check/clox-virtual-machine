@@ -1,6 +1,8 @@
 # Created by https://mrkandreev.name/snippets/gitignore-generator/#VisualStudioCode,C,C++
 # Edit at https://mrkandreev.name/snippets/gitignore-generator/#VisualStudioCode,C,C++
 
+test.txt
+
 ### VisualStudioCode ###
 .vscode/
 .vscode/*
