@@ -138,7 +138,7 @@ static bool callValue(Value callee, int argCount)
                 vm.stackTop[-argCount - 1] = OBJ_VAL(newInstance(klass));
                 return true;
             }
-            
+
             case OBJ_CLOSURE:
                 return call(AS_CLOSURE(callee), argCount);
 
@@ -334,6 +334,45 @@ static InterpretResult run()
             {
                 uint8_t slot = READ_BYTE();
                 *frame->closure->upvalues[slot]->location = peek(0);
+                break;
+            }
+
+            case OP_GET_PROPERTY:
+            {
+                if(!IS_INSTANCE(peek(0)))
+                {
+                    runtimeError("Only instances have properties.");
+                    return INTERPRET_RUNTIME_ERROR;
+                }
+                ObjInstance* instance = AS_INSTANCE(peek(0));
+                ObjString* name = READ_STRING();
+
+                Value value;
+                if(tableGet(&instance->fields, name, &value))
+                {
+                    pop();
+                    push(value);
+                    break;
+                }
+
+                runtimeError("Undefined property '%s'.", name->chars);
+                return INTERPRET_RUNTIME_ERROR;
+            }
+
+            case OP_SET_PROPERTY:
+            {
+                if(!IS_INSTANCE(peek(1)))
+                {
+                    runtimeError("Only instances hsve fields.");
+                    return INTERPRET_RUNTIME_ERROR;
+                }
+                
+                ObjInstance* instance = AS_INSTANCE(peek(1));
+                tableSet(&instance->fields, READ_STRING(), peek(0));
+
+                Value value = pop();
+                pop();
+                push(value);
                 break;
             }
 
